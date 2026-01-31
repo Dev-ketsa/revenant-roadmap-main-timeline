@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT REVENANT - AI/ML Roadmap Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Lucide icons as SVG components
+        const ChevronDown = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>;
+        const ChevronRight = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>;
+        const CheckCircle = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+        const Circle = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>;
+        const Clock = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+        const Target = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>;
+        const Zap = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>;
+        const TrendingUp = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>;
+        const Calendar = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
+        const Award = ({ className }) => <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>;
+
+        function RevenantRoadmap() {
+            const [expandedPhases, setExpandedPhases] = useState({});
+            const [completedItems, setCompletedItems] = useState({});
+            const [startDate, setStartDate] = useState(null);
+
+            useEffect(() => {
+                const savedProgress = localStorage.getItem('revenant-progress');
+                const savedStartDate = localStorage.getItem('revenant-start-date');
+                
+                if (savedProgress) {
+                    setCompletedItems(JSON.parse(savedProgress));
+                }
+                if (savedStartDate) {
+                    setStartDate(savedStartDate);
+                } else {
+                    const today = new Date().toISOString().split('T')[0];
+                    setStartDate(today);
+                    localStorage.setItem('revenant-start-date', today);
+                }
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('revenant-progress', JSON.stringify(completedItems));
+            }, [completedItems]);
+
+            const togglePhase = (phaseId) => {
+                setExpandedPhases(prev => ({
+                    ...prev,
+                    [phaseId]: !prev[phaseId]
+                }));
+            };
+
+            const toggleComplete = (itemId) => {
+                setCompletedItems(prev => {
+                    const newState = { ...prev };
+                    if (newState[itemId]) {
+                        delete newState[itemId];
+                    } else {
+                        newState[itemId] = new Date().toISOString();
+                    }
+                    return newState;
+                });
+            };
+
+            const roadmapData = {
+                completed: {
+                    title: "✅ COMPLETED",
+                    color: "bg-emerald-600",
+                    items: [
+                        { id: 'comp-1', text: "Jose Portilla Python Course" },
+                        { id: 'comp-2', text: "3Blue1Brown Neural Networks" },
+                        { id: 'comp-3', text: "Basic DSA (HackerRank Silver 3★)" },
+                        { id: 'comp-4', text: "AI Chatbot Projects" },
+                        { id: 'comp-5', text: "First Hackathon" }
+                    ]
+                },
+                phase1: {
+                    title: "PHASE 1: DEEP LEARNING FOUNDATION",
+                    subtitle: "Months 1-3 | 3-4 hrs/day",
+                    color: "bg-cyan-600",
+                    icon: <Zap className="w-5 h-5" />,
+                    months: [
+                        {
+                            title: "Month 1: PyTorch Fundamentals",
+                            weeks: [
+                                {
+                                    title: "Week 1-2: Framework Basics",
+                                    tasks: [
+                                        { id: 'p1-m1-w1-1', text: "Install PyTorch, set up environment" },
+                                        { id: 'p1-m1-w1-2', text: "Tensors, autograd, computational graphs" },
+                                        { id: 'p1-m1-w1-3', text: "Build simple neural networks" },
+                                        { id: 'p1-m1-w1-4', text: "Training loops, loss functions, optimizers" }
+                                    ],
+                                    resource: "PyTorch tutorials + fast.ai Lesson 1-2"
+                                },
+                                {
+                                    title: "Week 3-4: Computer Vision Basics",
+                                    tasks: [
+                                        { id: 'p1-m1-w2-1', text: "CNN architecture (Conv, pooling)" },
+                                        { id: 'p1-m1-w2-2', text: "Image classification (MNIST → CIFAR-10)" },
+                                        { id: 'p1-m1-w2-3', text: "Data augmentation, transfer learning" },
+                                        { id: 'p1-m1-w2-4', text: "Build custom image classifier" }
+                                    ],
+                                    resource: "fast.ai Practical DL Lesson 3-5"
+                                }
+                            ],
+                            projects: [
+                                { id: 'p1-m1-proj-1', text: "Image classifier API (FastAPI)" },
+                                { id: 'p1-m1-proj-2', text: "Real-time image recognition app" },
+                                { id: 'p1-m1-proj-3', text: "Transfer learning (ResNet/EfficientNet)" }
+                            ]
+                        },
+                        {
+                            title: "Month 2: LLMs & NLP",
+                            weeks: [
+                                {
+                                    title: "Week 1: NLP Fundamentals",
+                                    tasks: [
+                                        { id: 'p1-m2-w1-1', text: "Tokenization, embeddings, word vectors" },
+                                        { id: 'p1-m2-w1-2', text: "RNNs, LSTMs (conceptual)" },
+                                        { id: 'p1-m2-w1-3', text: "Sequence-to-sequence models" }
+                                    ],
+                                    resource: "Hugging Face NLP course"
+                                },
+                                {
+                                    title: "Week 2-3: Transformers & HuggingFace",
+                                    tasks: [
+                                        { id: 'p1-m2-w2-1', text: "Transformer architecture (self-attention)" },
+                                        { id: 'p1-m2-w2-2', text: "BERT, GPT model families" },
+                                        { id: 'p1-m2-w2-3', text: "Hugging Face transformers library" },
+                                        { id: 'p1-m2-w2-4', text: "Text classification, NER, sentiment analysis" }
+                                    ],
+                                    resource: "HF course + Karpathy GPT video"
+                                },
+                                {
+                                    title: "Week 4: Building with LLMs",
+                                    tasks: [
+                                        { id: 'p1-m2-w3-1', text: "Fine-tuning pretrained models" },
+                                        { id: 'p1-m2-w3-2', text: "Prompt engineering techniques" },
+                                        { id: 'p1-m2-w3-3', text: "API integration (OpenAI, Anthropic)" },
+                                        { id: 'p1-m2-w3-4', text: "Advanced chatbot with memory" }
+                                    ]
+                                }
+                            ],
+                            projects: [
+                                { id: 'p1-m2-proj-1', text: "Text classification system" },
+                                { id: 'p1-m2-proj-2', text: "Fine-tuned domain-specific model" },
+                                { id: 'p1-m2-proj-3', text: "Chatbot with personality" }
+                            ]
+                        },
+                        {
+                            title: "Month 3: Kaggle & End-to-End ML",
+                            weeks: [
+                                {
+                                    title: "Week 1: Setup & EDA",
+                                    tasks: [
+                                        { id: 'p1-m3-w1-1', text: "Choose beginner competition" },
+                                        { id: 'p1-m3-w1-2', text: "Exploratory Data Analysis" },
+                                        { id: 'p1-m3-w1-3', text: "Feature engineering" },
+                                        { id: 'p1-m3-w1-4', text: "Data preprocessing pipelines" }
+                                    ],
+                                    resource: "Kaggle Learn courses"
+                                },
+                                {
+                                    title: "Week 2-3: Model Building",
+                                    tasks: [
+                                        { id: 'p1-m3-w2-1', text: "Multiple models (ML + DL)" },
+                                        { id: 'p1-m3-w2-2', text: "Hyperparameter tuning" },
+                                        { id: 'p1-m3-w2-3', text: "Cross-validation strategies" },
+                                        { id: 'p1-m3-w2-4', text: "Ensemble methods" }
+                                    ]
+                                },
+                                {
+                                    title: "Week 4: Deploy & Document",
+                                    tasks: [
+                                        { id: 'p1-m3-w3-1', text: "Create competition submission" },
+                                        { id: 'p1-m3-w3-2', text: "Detailed notebook with explanations" },
+                                        { id: 'p1-m3-w3-3', text: "Deploy model as API" },
+                                        { id: 'p1-m3-w3-4', text: "Blog post on approach" }
+                                    ]
+                                }
+                            ],
+                            projects: [
+                                { id: 'p1-m3-proj-1', text: "Complete Kaggle competition" },
+                                { id: 'p1-m3-proj-2', text: "Deploy competition model as web app" },
+                                { id: 'p1-m3-proj-3', text: "Technical blog post" }
+                            ]
+                        }
+                    ],
+                    deliverables: [
+                        "6-8 substantial projects on GitHub",
+                        "3-4 blog posts",
+                        "PyTorch proficiency",
+                        "LLM/transformer experience",
+                        "Competition experience"
+                    ]
+                },
+                phase2: {
+                    title: "PHASE 2: SPECIALIZATION",
+                    subtitle: "Months 4-6 | 4-5 hrs/day",
+                    color: "bg-violet-600",
+                    icon: <Target className="w-5 h-5" />,
+                    specializations: [
+                        {
+                            name: "PATH A: LLMs & AI Agents",
+                            topics: [
+                                { id: 'p2-a-1', text: "Advanced prompt engineering" },
+                                { id: 'p2-a-2', text: "RAG (Retrieval Augmented Generation)" },
+                                { id: 'p2-a-3', text: "Vector databases (Pinecone, Weaviate)" },
+                                { id: 'p2-a-4', text: "LangChain deep dive" },
+                                { id: 'p2-a-5', text: "Building AI agents with tools" },
+                                { id: 'p2-a-6', text: "Function calling and tool use" }
+                            ],
+                            projects: [
+                                { id: 'p2-a-proj-1', text: "RAG system with custom knowledge base" },
+                                { id: 'p2-a-proj-2', text: "AI agent with multiple tools" },
+                                { id: 'p2-a-proj-3', text: "Chrome extension with LLM backend" }
+                            ]
+                        },
+                        {
+                            name: "PATH B: Computer Vision",
+                            topics: [
+                                { id: 'p2-b-1', text: "Object detection (YOLO, Faster R-CNN)" },
+                                { id: 'p2-b-2', text: "Semantic segmentation" },
+                                { id: 'p2-b-3', text: "Instance segmentation" },
+                                { id: 'p2-b-4', text: "Image generation (GANs, Diffusion)" },
+                                { id: 'p2-b-5', text: "Video analysis" }
+                            ],
+                            projects: [
+                                { id: 'p2-b-proj-1', text: "Real-time object detection system" },
+                                { id: 'p2-b-proj-2', text: "Image segmentation for use case" },
+                                { id: 'p2-b-proj-3', text: "Custom dataset + model training" }
+                            ]
+                        },
+                        {
+                            name: "PATH C: Reinforcement Learning",
+                            topics: [
+                                { id: 'p2-c-1', text: "Markov Decision Processes" },
+                                { id: 'p2-c-2', text: "Q-Learning, SARSA" },
+                                { id: 'p2-c-3', text: "Deep Q Networks (DQN)" },
+                                { id: 'p2-c-4', text: "Policy gradients (PPO, A2C)" },
+                                { id: 'p2-c-5', text: "OpenAI Gym environments" }
+                            ],
+                            projects: [
+                                { id: 'p2-c-proj-1', text: "Train agent to play Atari game" },
+                                { id: 'p2-c-proj-2', text: "Custom environment + agent" },
+                                { id: 'p2-c-proj-3', text: "RL for optimization problem" }
+                            ]
+                        },
+                        {
+                            name: "PATH D: MLOps & Production",
+                            topics: [
+                                { id: 'p2-d-1', text: "Docker, Kubernetes basics" },
+                                { id: 'p2-d-2', text: "Cloud platforms (AWS, GCP)" },
+                                { id: 'p2-d-3', text: "ML pipelines (Airflow, Kubeflow)" },
+                                { id: 'p2-d-4', text: "Model monitoring (MLflow, W&B)" },
+                                { id: 'p2-d-5', text: "CI/CD for ML" }
+                            ],
+                            projects: [
+                                { id: 'p2-d-proj-1', text: "Production ML pipeline" },
+                                { id: 'p2-d-proj-2', text: "Automated retraining system" },
+                                { id: 'p2-d-proj-3', text: "Monitoring dashboard" }
+                            ]
+                        }
+                    ],
+                    deliverables: [
+                        "4-6 advanced projects in specialization",
+                        "2-3 paper implementations",
+                        "One major portfolio project",
+                        "5+ blog posts on specialization",
+                        "Strong GitHub presence"
+                    ]
+                },
+                phase3: {
+                    title: "PHASE 3: RESEARCH & ADVANCED",
+                    subtitle: "Months 7-9 | 4-5 hrs/day",
+                    color: "bg-amber-600",
+                    icon: <CheckCircle className="w-5 h-5" />,
+                    activities: [
+                        {
+                            title: "Month 7-8: Paper Implementation",
+                            content: [
+                                { id: 'p3-a1-1', text: "Classic papers: ResNet, Attention Is All You Need, BERT/GPT-2" },
+                                { id: 'p3-a1-2', text: "Recent papers from 2023-2024 in specialization" },
+                                { id: 'p3-a1-3', text: "1 paper per week: read + implement + blog" },
+                                { id: 'p3-a1-4', text: "Reproduce results on benchmarks" }
+                            ],
+                            resources: "Papers With Code, ArXiv Sanity, Yannic Kilcher"
+                        },
+                        {
+                            title: "Month 9: Open Source Contributions",
+                            content: [
+                                { id: 'p3-a2-1', text: "Contribute to PyTorch, Hugging Face, major libraries" },
+                                { id: 'p3-a2-2', text: "Fix bugs, add features, improve docs" },
+                                { id: 'p3-a2-3', text: "Build useful tool/library for community" },
+                                { id: 'p3-a2-4', text: "Publish to PyPI or GitHub package" }
+                            ]
+                        }
+                    ],
+                    deliverables: [
+                        "8-10 paper implementations",
+                        "Blog post for each paper",
+                        "2-3 merged PRs to major projects",
+                        "One published library/tool"
+                    ]
+                },
+                phase4: {
+                    title: "PHASE 4: ELITE POSITIONING",
+                    subtitle: "Months 10-12 | 5-6 hrs/day",
+                    color: "bg-rose-600",
+                    icon: <Zap className="w-5 h-5" />,
+                    paths: [
+                        {
+                            name: "Research Internship",
+                            activities: [
+                                { id: 'p4-path1-1', text: "Apply to research labs (IITs, IISC, remote)" },
+                                { id: 'p4-path1-2', text: "Work on real research problem" },
+                                { id: 'p4-path1-3', text: "Aim for publication/preprint" },
+                                { id: 'p4-path1-4', text: "Build researcher relationships" }
+                            ]
+                        },
+                        {
+                            name: "Kaggle Master Track",
+                            activities: [
+                                { id: 'p4-path2-1', text: "Participate in 3-4 competitions" },
+                                { id: 'p4-path2-2', text: "Aim for medals (bronze → silver → gold)" },
+                                { id: 'p4-path2-3', text: "Build competition toolkit" },
+                                { id: 'p4-path2-4', text: "Network with competitors" }
+                            ]
+                        },
+                        {
+                            name: "Build Viral AI Product",
+                            activities: [
+                                { id: 'p4-path3-1', text: "Identify real user problem" },
+                                { id: 'p4-path3-2', text: "Build AI-powered solution" },
+                                { id: 'p4-path3-3', text: "Launch on Product Hunt, Twitter" },
+                                { id: 'p4-path3-4', text: "Get users, iterate, monetize" }
+                            ]
+                        }
+                    ],
+                    final: {
+                        title: "Month 12: Portfolio Consolidation",
+                        tasks: [
+                            { id: 'p4-final-1', text: "Build professional portfolio website" },
+                            { id: 'p4-final-2', text: "Organize and document GitHub repos" },
+                            { id: 'p4-final-3', text: "Write comprehensive guide in specialization" },
+                            { id: 'p4-final-4', text: "Network with professionals" },
+                            { id: 'p4-final-5', text: "Apply for opportunities" }
+                        ]
+                    },
+                    deliverables: [
+                        "Professional portfolio website",
+                        "20-30 high-quality projects",
+                        "15-20 technical blog posts",
+                        "Strong social media presence",
+                        "Research contribution OR product with users",
+                        "Ready for elite opportunities"
+                    ]
+                }
+            };
+
+            const progressStats = useMemo(() => {
+                let totalItems = 0;
+                let completedCount = 0;
+
+                const countItems = (obj) => {
+                    if (Array.isArray(obj)) {
+                        obj.forEach(item => {
+                            if (item.id) {
+                                totalItems++;
+                                if (completedItems[item.id]) completedCount++;
+                            } else {
+                                countItems(item);
+                            }
+                        });
+                    } else if (typeof obj === 'object' && obj !== null) {
+                        Object.values(obj).forEach(value => countItems(value));
+                    }
+                };
+
+                countItems(roadmapData);
+
+                return {
+                    total: totalItems,
+                    completed: completedCount,
+                    percentage: totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0
+                };
+            }, [completedItems]);
+
+            const progressOverTime = useMemo(() => {
+                if (!startDate) return [];
+
+                const completionDates = Object.values(completedItems)
+                    .filter(date => date)
+                    .map(date => new Date(date))
+                    .sort((a, b) => a - b);
+
+                const start = new Date(startDate);
+                const today = new Date();
+                const daysSinceStart = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+                
+                const dataPoints = [];
+                let cumulativeCount = 0;
+
+                for (let day = 0; day <= daysSinceStart; day++) {
+                    const currentDate = new Date(start);
+                    currentDate.setDate(start.getDate() + day);
+                    
+                    while (completionDates.length > 0 && completionDates[0] <= currentDate) {
+                        cumulativeCount++;
+                        completionDates.shift();
+                    }
+
+                    const idealProgress = (progressStats.total / 365) * day;
+
+                    dataPoints.push({
+                        day,
+                        actual: cumulativeCount,
+                        ideal: Math.min(idealProgress, progressStats.total),
+                        date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    });
+                }
+
+                return dataPoints;
+            }, [completedItems, startDate, progressStats.total]);
+
+            const ProgressGraph = () => {
+                const width = 600;
+                const height = 300;
+                const padding = 40;
+                
+                if (progressOverTime.length === 0) return null;
+
+                const maxDay = Math.max(...progressOverTime.map(d => d.day), 365);
+                const maxItems = progressStats.total;
+
+                const xScale = (day) => padding + ((day / maxDay) * (width - 2 * padding));
+                const yScale = (items) => height - padding - ((items / maxItems) * (height - 2 * padding));
+
+                const actualPath = progressOverTime.map((d, i) => 
+                    `${i === 0 ? 'M' : 'L'} ${xScale(d.day)} ${yScale(d.actual)}`
+                ).join(' ');
+
+                const idealPath = progressOverTime.map((d, i) => 
+                    `${i === 0 ? 'M' : 'L'} ${xScale(d.day)} ${yScale(d.ideal)}`
+                ).join(' ');
+
+                return (
+                    <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-6 rounded-xl border-2 border-cyan-500/30 shadow-2xl mb-8">
+                        <h3 className="text-2xl font-bold text-cyan-400 mb-4 flex items-center gap-2">
+                            <TrendingUp className="w-6 h-6" />
+                            Progress Timeline
+                        </h3>
+                        
+                        <svg width={width} height={height} className="w-full" viewBox={`0 0 ${width} ${height}`}>
+                            {[0, 0.25, 0.5, 0.75, 1].map(ratio => (
+                                <line
+                                    key={ratio}
+                                    x1={padding}
+                                    y1={yScale(maxItems * ratio)}
+                                    x2={width - padding}
+                                    y2={yScale(maxItems * ratio)}
+                                    stroke="#334155"
+                                    strokeWidth="1"
+                                    strokeDasharray="4"
+                                />
+                            ))}
+
+                            <path
+                                d={idealPath}
+                                fill="none"
+                                stroke="#94a3b8"
+                                strokeWidth="2"
+                                strokeDasharray="6 4"
+                                opacity="0.5"
+                            />
+
+                            <path
+                                d={actualPath}
+                                fill="none"
+                                stroke="#22d3ee"
+                                strokeWidth="3"
+                            />
+
+                            <path
+                                d={`${actualPath} L ${xScale(progressOverTime[progressOverTime.length - 1].day)} ${height - padding} L ${padding} ${height - padding} Z`}
+                                fill="url(#gradient)"
+                                opacity="0.2"
+                            />
+
+                            {progressOverTime.length > 0 && (
+                                <circle
+                                    cx={xScale(progressOverTime[progressOverTime.length - 1].day)}
+                                    cy={yScale(progressOverTime[progressOverTime.length - 1].actual)}
+                                    r="6"
+                                    fill="#22d3ee"
+                                    className="animate-pulse"
+                                />
+                            )}
+
+                            {[0, 0.25, 0.5, 0.75, 1].map(ratio => (
+                                <text
+                                    key={ratio}
+                                    x={padding - 10}
+                                    y={yScale(maxItems * ratio) + 5}
+                                    textAnchor="end"
+                                    fill="#94a3b8"
+                                    fontSize="12"
+                                >
+                                    {Math.round(maxItems * ratio)}
+                                </text>
+                            ))}
+
+                            {[0, 3, 6, 9, 12].map(month => (
+                                <text
+                                    key={month}
+                                    x={xScale((month * 365) / 12)}
+                                    y={height - padding + 20}
+                                    textAnchor="middle"
+                                    fill="#94a3b8"
+                                    fontSize="12"
+                                >
+                                    M{month}
+                                </text>
+                            ))}
+
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.3" />
+                                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+
+                        <div className="mt-4 flex justify-between items-center text-sm">
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-0.5 bg-cyan-400"></div>
+                                    <span className="text-gray-400">Your Progress</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-0.5 bg-gray-400 opacity-50" style={{borderTop: '2px dashed'}}></div>
+                                    <span className="text-gray-400">Ideal Pace</span>
+                                </div>
+                            </div>
+                            <div className="text-gray-400">
+                                Day {progressOverTime[progressOverTime.length - 1]?.day || 0} of 365
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const TaskCheckbox = ({ id, text, isProject = false }) => {
+                const isCompleted = completedItems[id];
+                const completedDate = isCompleted ? new Date(isCompleted).toLocaleDateString() : null;
+
+                return (
+                    <div className="flex items-start gap-3 group hover:bg-slate-700/30 p-2 rounded transition-all">
+                        <input
+                            type="checkbox"
+                            id={id}
+                            checked={!!isCompleted}
+                            onChange={() => toggleComplete(id)}
+                            className="mt-1 w-4 h-4 rounded border-2 border-cyan-400 bg-slate-800 
+                                     checked:bg-cyan-500 checked:border-cyan-500 cursor-pointer
+                                     transition-all hover:scale-110"
+                        />
+                        <label
+                            htmlFor={id}
+                            className={`flex-1 cursor-pointer select-none transition-all ${
+                                isCompleted 
+                                    ? 'line-through text-gray-500' 
+                                    : isProject 
+                                        ? 'text-emerald-300 font-medium' 
+                                        : 'text-gray-300'
+                            }`}
+                        >
+                            {text}
+                            {isCompleted && completedDate && (
+                                <span className="ml-2 text-xs text-cyan-400 opacity-70">
+                                    ✓ {completedDate}
+                                </span>
+                            )}
+                        </label>
+                    </div>
+                );
+            };
+
+            const PhaseCard = ({ data, phaseKey }) => {
+                const isExpanded = expandedPhases[phaseKey];
+                
+                return (
+                    <div className="mb-6 border-2 border-gray-700 rounded-xl overflow-hidden shadow-xl">
+                        <div 
+                            className={`${data.color} p-5 cursor-pointer flex items-center justify-between hover:brightness-110 transition-all`}
+                            onClick={() => togglePhase(phaseKey)}
+                        >
+                            <div className="flex items-center gap-3">
+                                {data.icon}
+                                <div>
+                                    <h2 className="text-xl font-bold text-white">{data.title}</h2>
+                                    {data.subtitle && <p className="text-sm text-gray-200">{data.subtitle}</p>}
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                {isExpanded ? <ChevronDown /> : <ChevronRight />}
+                            </div>
+                        </div>
+                        
+                        {isExpanded && (
+                            <div className="bg-gradient-to-b from-slate-800 to-slate-900 p-6">
+                                {data.months && data.months.map((month, idx) => (
+                                    <div key={idx} className="mb-6 border-l-4 border-cyan-500 pl-4 bg-slate-800/50 p-4 rounded-r-lg">
+                                        <h3 className="text-lg font-bold text-cyan-400 mb-3">{month.title}</h3>
+                                        {month.weeks.map((week, wIdx) => (
+                                            <div key={wIdx} className="mb-4 bg-slate-700/50 p-4 rounded-lg">
+                                                <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
+                                                    <Calendar className="w-4 h-4" />
+                                                    {week.title}
+                                                </h4>
+                                                <div className="space-y-1 mb-3">
+                                                    {week.tasks.map((task) => (
+                                                        <TaskCheckbox key={task.id} id={task.id} text={task.text} />
+                                                    ))}
+                                                </div>
+                                                {week.resource && (
+                                                    <p className="text-xs text-cyan-300 bg-cyan-950/30 px-3 py-1.5 rounded-full inline-block">
+                                                        📚 {week.resource}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ))}
+                                        <div className="mt-3 bg-emerald-950/30 border border-emerald-700/30 p-4 rounded-lg">
+                                            <p className="text-sm font-semibold text-emerald-400 mb-2 flex items-center gap-2">
+                                                <Award className="w-4 h-4" />
+                                                Projects to Complete:
+                                            </p>
+                                            {month.projects.map((proj) => (
+                                                <TaskCheckbox key={proj.id} id={proj.id} text={proj.text} isProject={true} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+
+                                {data.specializations && (
+                                    <div className="space-y-4">
+                                        <h3 className="text-lg font-bold text-violet-400 mb-3">Choose Your Specialization:</h3>
+                                        {data.specializations.map((spec, idx) => (
+                                            <div key={idx} className="bg-slate-700/50 p-5 rounded-lg border-l-4 border-violet-500">
+                                                <h4 className="font-bold text-white mb-3 text-lg">{spec.name}</h4>
+                                                <div className="mb-4">
+                                                    <p className="text-xs text-gray-400 mb-2 font-semibold">Topics to Master:</p>
+                                                    <div className="space-y-1">
+                                                        {spec.topics.map((topic) => (
+                                                            <TaskCheckbox key={topic.id} id={topic.id} text={topic.text} />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <div className="bg-emerald-950/30 border border-emerald-700/30 p-3 rounded-lg">
+                                                    <p className="text-xs text-emerald-400 mb-2 font-semibold flex items-center gap-2">
+                                                        <Award className="w-4 h-4" />
+                                                        Projects:
+                                                    </p>
+                                                    {spec.projects.map((proj) => (
+                                                        <TaskCheckbox key={proj.id} id={proj.id} text={proj.text} isProject={true} />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {data.activities && (
+                                    <div className="space-y-4">
+                                        {data.activities.map((activity, idx) => (
+                                            <div key={idx} className="bg-slate-700/50 p-5 rounded-lg border-l-4 border-amber-500">
+                                                <h4 className="font-bold text-white mb-3 text-lg">{activity.title}</h4>
+                                                <div className="space-y-1">
+                                                    {activity.content.map((item) => (
+                                                        <TaskCheckbox key={item.id} id={item.id} text={item.text} />
+                                                    ))}
+                                                </div>
+                                                {activity.resources && (
+                                                    <p className="text-xs text-cyan-300 bg-cyan-950/30 px-3 py-1.5 rounded-full inline-block mt-3">
+                                                        📚 {activity.resources}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {data.paths && (
+                                    <div className="space-y-4 mb-4">
+                                        <h3 className="text-lg font-bold text-rose-400">Choose One Path:</h3>
+                                        {data.paths.map((path, idx) => (
+                                            <div key={idx} className="bg-slate-700/50 p-5 rounded-lg border-l-4 border-rose-500">
+                                                <h4 className="font-bold text-white mb-3 text-lg">{path.name}</h4>
+                                                <div className="space-y-1">
+                                                    {path.activities.map((activity) => (
+                                                        <TaskCheckbox key={activity.id} id={activity.id} text={activity.text} />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {data.final && (
+                                    <div className="bg-gradient-to-r from-yellow-950/30 to-amber-950/30 border border-yellow-700/30 p-5 rounded-lg mb-4">
+                                        <h4 className="font-bold text-yellow-400 mb-3 text-lg flex items-center gap-2">
+                                            <Award className="w-5 h-5" />
+                                            {data.final.title}
+                                        </h4>
+                                        <div className="space-y-1">
+                                            {data.final.tasks.map((task) => (
+                                                <TaskCheckbox key={task.id} id={task.id} text={task.text} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {data.deliverables && (
+                                    <div className="mt-4 bg-green-900 bg-opacity-30 p-4 rounded">
+                                        <h4 className="font-semibold text-green-400 mb-2">Phase Deliverables:</h4>
+                                        <ul className="space-y-1">
+                                            {data.deliverables.map((item, idx) => (
+                                                <li key={idx} className="text-sm text-green-300 flex items-start gap-2">
+                                                    <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                    {item}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-6">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h1 className="text-5xl font-black mb-3 bg-gradient-to-r from-cyan-400 via-violet-400 to-rose-400 bg-clip-text text-transparent drop-shadow-lg">
+                                PROJECT REVENANT
+                            </h1>
+                            <p className="text-gray-400 text-lg">AI/ML Skill Roadmap - 12 Month Journey</p>
+                            <p className="text-sm text-gray-500 mt-2">Track your progress. Build your future.</p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <div className="bg-gradient-to-br from-cyan-950 to-cyan-900 border-2 border-cyan-500/30 rounded-xl p-6 text-center">
+                                <div className="text-5xl font-black text-cyan-400 mb-2">{progressStats.percentage}%</div>
+                                <div className="text-sm text-gray-300">Overall Progress</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-emerald-950 to-emerald-900 border-2 border-emerald-500/30 rounded-xl p-6 text-center">
+                                <div className="text-5xl font-black text-emerald-400 mb-2">{progressStats.completed}</div>
+                                <div className="text-sm text-gray-300">Items Completed</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-violet-950 to-violet-900 border-2 border-violet-500/30 rounded-xl p-6 text-center">
+                                <div className="text-5xl font-black text-violet-400 mb-2">{progressStats.total - progressStats.completed}</div>
+                                <div className="text-sm text-gray-300">Items Remaining</div>
+                            </div>
+                        </div>
+
+                        {progressOverTime.length > 1 && <ProgressGraph />}
+
+                        <div className="mb-6 bg-gradient-to-r from-emerald-950/50 to-emerald-900/50 border-2 border-emerald-600/30 rounded-xl p-5">
+                            <h2 className="text-xl font-bold text-emerald-400 mb-3 flex items-center gap-2">
+                                <CheckCircle className="w-6 h-6" />
+                                Already Completed
+                            </h2>
+                            <div className="space-y-2">
+                                {roadmapData.completed.items.map((item) => (
+                                    <TaskCheckbox key={item.id} id={item.id} text={item.text} />
+                                ))}
+                            </div>
+                        </div>
+
+                        <PhaseCard data={roadmapData.phase1} phaseKey="phase1" />
+                        <PhaseCard data={roadmapData.phase2} phaseKey="phase2" />
+                        <PhaseCard data={roadmapData.phase3} phaseKey="phase3" />
+                        <PhaseCard data={roadmapData.phase4} phaseKey="phase4" />
+
+                        <div className="mt-8 bg-gradient-to-r from-slate-800 to-slate-700 border-2 border-yellow-600/30 rounded-xl p-6 shadow-2xl">
+                            <h2 className="text-xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                                <Clock className="w-6 h-6" />
+                                Daily Time Allocation
+                            </h2>
+                            <div className="grid md:grid-cols-2 gap-4 text-sm">
+                                <div className="bg-slate-700/50 p-4 rounded-lg border border-cyan-500/20">
+                                    <p className="font-semibold text-cyan-400 mb-2">Weekdays (During College)</p>
+                                    <p className="text-gray-300">5:00-5:45 AM: Workout (non-negotiable)</p>
+                                    <p className="text-gray-300">6:00-7:00 AM: Math/paper reading</p>
+                                    <p className="text-gray-300">6:00-8:00 PM: Main learning</p>
+                                    <p className="text-gray-300">8:30-9:30 PM: Project work</p>
+                                    <p className="text-emerald-400 font-semibold mt-2">Total: 3-4 hours focused learning</p>
+                                </div>
+                                <div className="bg-slate-700/50 p-4 rounded-lg border border-violet-500/20">
+                                    <p className="font-semibold text-violet-400 mb-2">Weekends</p>
+                                    <p className="text-gray-300">Morning: Extended learning (2-3 hours)</p>
+                                    <p className="text-gray-300">Afternoon: Deep project work (3-4 hours)</p>
+                                    <p className="text-gray-300">Evening: Blog, documentation</p>
+                                    <p className="text-emerald-400 font-semibold mt-2">Total: 6-8 hours</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 text-center bg-gradient-to-r from-cyan-600 via-violet-600 to-rose-600 p-8 rounded-xl shadow-2xl">
+                            <p className="text-3xl font-black mb-3 text-white drop-shadow-lg">THE REVENANT MINDSET</p>
+                            <p className="text-lg text-gray-100 mb-2">You're not catching up. You're building compressed.</p>
+                            <p className="text-sm text-gray-200">At Month 12, you'll be ahead of 90% of peers.</p>
+                            <p className="text-sm text-gray-200">Not because you're smarter. Because you executed with structure.</p>
+                        </div>
+
+                        <div className="mt-6 text-center text-gray-400 text-sm space-y-1">
+                            <p>Your progress is automatically saved in browser.</p>
+                            <p>Click on each phase to expand and see all tasks.</p>
+                            <p className="font-bold text-white text-lg mt-3">THE 12-MONTH CLOCK IS TICKING.</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<RevenantRoadmap />, document.getElementById('root'));
+    </script>
+</body>
+</html>
